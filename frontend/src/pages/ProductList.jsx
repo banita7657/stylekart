@@ -7,6 +7,7 @@ import Pagination from "../components/Pagination";
 import PriceFilter from "../components/PriceFilter";
 import ProductCard from "../components/ProductCard";
 import { useCategories } from "../hooks/useCategories";
+import usePageTitle from "../hooks/usePageTitle";
 
 const SORT_OPTIONS = [
   { value: "-created_at", label: "Newest First" },
@@ -87,6 +88,7 @@ export default function ProductList() {
   let title = "All Products";
   if (slug) title = categoryName || slug;
   if (query) title = `Search results for "${query}"`;
+  usePageTitle(title);
 
   const hasPriceFilter = Boolean(minPrice || maxPrice);
   const data = result.data;

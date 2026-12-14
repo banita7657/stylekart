@@ -4,6 +4,7 @@ import api from "../api/axios";
 import Loader from "../components/Loader";
 import ProductCard from "../components/ProductCard";
 import { useCategories } from "../hooks/useCategories";
+import usePageTitle from "../hooks/usePageTitle";
 
 const CATEGORY_COLORS = [
   "bg-rose-100",
@@ -15,6 +16,7 @@ const CATEGORY_COLORS = [
 ];
 
 export default function Home() {
+  usePageTitle();
   const categories = useCategories();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);

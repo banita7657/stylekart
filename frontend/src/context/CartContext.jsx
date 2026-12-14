@@ -12,7 +12,9 @@ export function CartProvider({ children }) {
 
   // We remember WHOSE cart we loaded, so a new user never sees the old user's cart
   const [cartData, setCartData] = useState({ ownerId: null, cart: EMPTY_CART });
-  const cart = userId && cartData.ownerId === userId ? cartData.cart : EMPTY_CART;
+
+  const cartLoaded = userId !== null && cartData.ownerId === userId;
+  const cart = cartLoaded ? cartData.cart : EMPTY_CART;
 
   const saveCart = useCallback(
     (newCart) => setCartData({ ownerId: userId, cart: newCart }),
@@ -55,6 +57,7 @@ export function CartProvider({ children }) {
 
   const value = {
     cart,
+    cartLoaded,
     cartCount: cart.total_items,
     fetchCart,
     addToCart,

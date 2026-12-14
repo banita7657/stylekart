@@ -8,6 +8,8 @@ import QuantitySelector from "../components/QuantitySelector";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
+import usePageTitle from "../hooks/usePageTitle";
+
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -30,6 +32,7 @@ function ProductDetailContent({ slug }) {
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState(null);
+  usePageTitle(product?.name);
 
   useEffect(() => {
     let ignore = false;

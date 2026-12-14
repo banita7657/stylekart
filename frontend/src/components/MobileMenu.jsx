@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { LogOut, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import useLockBodyScroll from "../hooks/useLockBodyScroll";
 
 export default function MobileMenu({ open, onClose, categories, onLogout }) {
   const { user, isAuthenticated } = useAuth();
