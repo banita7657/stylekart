@@ -15,6 +15,8 @@ import ProductDetail from "./pages/ProductDetail";
 import ProductList from "./pages/ProductList";
 import ResetPassword from "./pages/ResetPassword";
 import Signup from "./pages/Signup";
+import Wishlist from "./pages/Wishlist";
+
 
 export default function App() {
   return (
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="/order-success/:id" element={<OrderSuccess />} />
           <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/my-orders/:id" element={<OrderDetail />} />
+          <Route path="/wishlist" element={<Wishlist />} />
         </Route>
 
         {/* Anything else */}

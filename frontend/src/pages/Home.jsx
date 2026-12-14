@@ -5,6 +5,8 @@ import Loader from "../components/Loader";
 import ProductCard from "../components/ProductCard";
 import { useCategories } from "../hooks/useCategories";
 import usePageTitle from "../hooks/usePageTitle";
+import heroBanner from "../assets/hero-banner.png";
+
 
 const CATEGORY_COLORS = [
   "bg-rose-100",
@@ -32,33 +34,65 @@ export default function Home() {
 
   return (
     <div>
-      {/* 1) Hero banner */}
-      <section className="bg-linear-to-r from-rose-50 via-white to-amber-50">
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-5 px-4 py-14 md:py-24">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand">
-            New Season Collection
-          </p>
-          <h1 className="max-w-xl text-4xl font-extrabold leading-tight md:text-6xl">
-            Style that fits every day.
-          </h1>
-          <p className="max-w-md text-gray-600">
-            Discover the latest looks for men, women and kids, delivered to your
-            door with Cash on Delivery.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/products"
-              className="rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:bg-gray-800"
-            >
-              Shop Now
-            </Link>
-            <Link
-              to="/category/women"
-              className="rounded-full border border-black px-6 py-3 text-sm font-semibold hover:bg-black hover:text-white"
-            >
-              Shop Women
-            </Link>
+           {/* 1) Hero banner */}
+      <section className="bg-rose-50">
+        {/* Tablet & desktop: the full designed banner image */}
+        <div className="relative mx-auto hidden max-w-[1672px] md:block">
+          <img
+            src={heroBanner}
+            alt="New season collection – Style that fits every day. Shop now or shop women."
+            width="1672"
+            height="941"
+            className="block h-auto w-full"
+          />
+
+          {/* Invisible clickable areas on top of the buttons drawn in the image */}
+          <Link
+            to="/products"
+            aria-label="Shop now"
+            className="absolute left-[4.5%] top-[70.9%] h-[8.3%] w-[16.6%] rounded-full transition hover:bg-white/15"
+          />
+          <Link
+            to="/category/women"
+            aria-label="Shop women"
+            className="absolute left-[22.8%] top-[70.9%] h-[8.3%] w-[16.1%] rounded-full transition hover:bg-black/5"
+          />
+        </div>
+
+        {/* Phone: real text + the photo part of the banner */}
+        <div className="md:hidden">
+          <div className="flex flex-col items-start gap-4 px-4 pt-8 pb-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-brand">
+              New Season Collection
+            </p>
+            <h1 className="text-4xl font-extrabold leading-tight">
+              Style that fits <span className="text-brand">every day.</span>
+            </h1>
+            <p className="text-gray-600">
+              Discover the latest looks for men, women and kids, delivered to your
+              door with Cash on Delivery.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/products"
+                className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-brand-dark"
+              >
+                Shop Now →
+              </Link>
+              <Link
+                to="/category/women"
+                className="rounded-full border border-black px-6 py-3 text-sm font-semibold"
+              >
+                Shop Women
+              </Link>
+            </div>
           </div>
+
+          <img
+            src={heroBanner}
+            alt=""
+            className="aspect-[4/5] w-full object-cover object-right"
+          />
         </div>
       </section>
 

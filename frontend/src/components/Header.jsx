@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut, Menu, Package, ShoppingBag, User } from "lucide-react";
+import { ChevronDown, Heart, LogOut, Menu, Package, ShoppingBag, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 import { useCategories } from "../hooks/useCategories";
 import MobileMenu from "./MobileMenu";
 import SearchBar from "./SearchBar";
@@ -10,6 +11,7 @@ import SearchBar from "./SearchBar";
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth();
   const { cartCount } = useCart();
+  const { wishlistCount } = useWishlist();
   const categories = useCategories();
   const navigate = useNavigate();
 
@@ -49,12 +51,13 @@ export default function Header() {
         Cash on Delivery available on all orders
       </div>
 
-      {/* 2) Main row: menu button, logo, search, account, cart */}
+      {/* 2) Main row: menu button, logo, search, account, wishlist, cart */}
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-8">
+        {/* CHANGED (Phase 12): bigger tap area on phones */}
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="md:hidden"
+          className="-ml-2 rounded p-2 md:hidden"
           aria-label="Open menu"
         >
           <Menu size={24} />
@@ -90,6 +93,16 @@ export default function Header() {
                   >
                     <Package size={16} /> My Orders
                   </Link>
+
+                  {/* NEW: My Wishlist link in the dropdown */}
+                  <Link
+                    to="/wishlist"
+                    onClick={() => setAccountOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100"
+                  >
+                    <Heart size={16} /> My Wishlist
+                  </Link>
+
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -108,6 +121,20 @@ export default function Header() {
               <User size={22} /> Login
             </Link>
           )}
+
+          {/* NEW: Wishlist heart icon with count badge */}
+          <Link
+            to="/wishlist"
+            className="relative hover:text-brand"
+            aria-label={`Wishlist, ${wishlistCount} items`}
+          >
+            <Heart size={24} />
+            {wishlistCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-white">
+                {wishlistCount}
+              </span>
+            )}
+          </Link>
 
           <Link to="/cart" className="relative hover:text-brand" aria-label={`Cart, ${cartCount} items`}>
             <ShoppingBag size={24} />
@@ -152,3 +179,4 @@ export default function Header() {
     </header>
   );
 }
+

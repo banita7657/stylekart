@@ -61,12 +61,14 @@ function StatusTracker({ status }) {
 }
 
 export default function OrderDetail() {
-  usePageTitle(`Order #${id}`);
-  
   const { id } = useParams();
+  usePageTitle(`Order #${id}`);
   const [order, setOrder] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState("");
+
+
+
 
   useEffect(() => {
     let ignore = false;

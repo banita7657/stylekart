@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
 import usePageTitle from "../hooks/usePageTitle";
+import WishlistButton from "../components/WishlistButton";
 
 
 export default function ProductDetail() {
@@ -112,6 +113,7 @@ function ProductDetailContent({ slug }) {
 
   const hasSizes = product.sizes.length > 0;
   const maxQuantity = Math.min(product.stock, 10);
+  const buttonLabel = !product.in_stock ? "Out of stock" : adding ? "Adding..." : "Add to cart";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
@@ -135,7 +137,12 @@ function ProductDetailContent({ slug }) {
           <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
             {product.category.name}
           </p>
-          <h1 className="mt-1 text-2xl font-bold md:text-3xl">{product.name}</h1>
+  
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <h1 className="text-2xl font-bold md:text-3xl">{product.name}</h1>
+            <WishlistButton productId={product.id} className="shrink-0 border md:hidden" />
+          </div>
+
           <p className="mt-3 text-2xl font-bold">{formatPrice(product.price)}</p>
           <StockStatus stock={product.stock} />
 
@@ -196,16 +203,31 @@ function ProductDetailContent({ slug }) {
             </div>
           )}
 
-          {/* Add to cart */}
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!product.in_stock || adding}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-gray-300 md:max-w-sm"
-          >
-            <ShoppingBag size={18} />
-            {!product.in_stock ? "Out of Stock" : adding ? "Adding..." : "Add to Cart"}
-          </button>
+          <div className="mt-6 hidden gap-3 md:flex">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!product.in_stock || adding}
+              className="flex w-full max-w-sm items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-gray-300"
+            >
+              <ShoppingBag size={18} />
+              {buttonLabel}
+            </button>
+            <WishlistButton productId={product.id} variant="button" />
+          </div>
+
+                    {/* Add to cart – mobile: sticks to the bottom of the screen */}
+          <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t bg-white px-4 py-3 md:hidden">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!product.in_stock || adding}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-gray-300"
+            >
+              <ShoppingBag size={18} />
+              {buttonLabel}
+            </button>
+          </div>
 
           <p className="mt-6 flex items-center gap-2 text-sm text-gray-600">
             <Truck size={18} /> Cash on Delivery available
