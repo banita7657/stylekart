@@ -9,7 +9,6 @@ export function WishlistProvider({ children }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
-  // Remember WHOSE wishlist we loaded (same idea as CartContext)
   const [wishlistData, setWishlistData] = useState({ ownerId: null, items: EMPTY_LIST });
 
   const wishlistLoaded = userId !== null && wishlistData.ownerId === userId;

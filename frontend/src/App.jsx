@@ -22,7 +22,6 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<ProductList />} />
         <Route path="/category/:slug" element={<ProductList />} />
@@ -31,13 +30,11 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
 
-        {/* Only for logged-OUT users */}
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
         </Route>
 
-        {/* Only for logged-IN users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
@@ -47,7 +44,6 @@ export default function App() {
           <Route path="/wishlist" element={<Wishlist />} />
         </Route>
 
-        {/* Anything else */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

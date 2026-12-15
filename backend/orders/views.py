@@ -68,7 +68,6 @@ class CheckoutView(APIView):
             )
 
         with transaction.atomic():
-            # 1) Lock each product row, then check it is still available
             for item in cart_items:
                 product = Product.objects.select_for_update().get(pk=item.product_id)
                 if not product.is_active:
@@ -83,7 +82,6 @@ class CheckoutView(APIView):
                     )
                 item.product = product
 
-            # 2) Create the order with a copy of the address
             total = sum(
                 (item.product.price * item.quantity for item in cart_items), Decimal("0.00")
             )
@@ -99,7 +97,6 @@ class CheckoutView(APIView):
                 total_amount=total,
             )
 
-            # 3) Copy each cart item into the order and reduce stock
             for item in cart_items:
                 OrderItem.objects.create(
                     order=order,
@@ -112,7 +109,6 @@ class CheckoutView(APIView):
                 item.product.stock -= item.quantity
                 item.product.save(update_fields=["stock"])
 
-            # 4) Empty the cart
             cart.items.all().delete()
 
         order = Order.objects.prefetch_related("items__product__images").get(pk=order.pk)

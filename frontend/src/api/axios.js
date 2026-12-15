@@ -13,7 +13,6 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-// ---------- 1) Before every request: attach the access token ----------
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token) {
@@ -22,7 +21,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ---------- 2) After every response: refresh the token on 401 ----------
 const NO_REFRESH_URLS = ["/auth/login/", "/auth/register/", "/auth/token/refresh/", "/auth/logout/"];
 let refreshPromise = null;
 

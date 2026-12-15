@@ -8,7 +8,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getRefreshToken()));
 
-  // On first load: if we have saved tokens, ask Django who we are
   useEffect(() => {
     if (!getRefreshToken()) return;
 
@@ -26,7 +25,6 @@ export function AuthProvider({ children }) {
     loadUser();
   }, []);
 
-  // If the Axios interceptor could not refresh the token, log out here too
   useEffect(() => {
     function handleForcedLogout() {
       setUser(null);
@@ -56,7 +54,6 @@ export function AuthProvider({ children }) {
         await api.post("/auth/logout/", { refresh });
       }
     } catch {
-      // Even if the server call fails, we still log out in the browser.
     } finally {
       clearTokens();
       setUser(null);

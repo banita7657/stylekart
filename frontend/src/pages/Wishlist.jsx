@@ -10,7 +10,6 @@ export default function Wishlist() {
   usePageTitle("My Wishlist");
   const { wishlistItems, wishlistLoaded, wishlistCount, fetchWishlist } = useWishlist();
 
-  // Fresh prices and stock every time the page opens
   useEffect(() => {
     fetchWishlist();
   }, [fetchWishlist]);

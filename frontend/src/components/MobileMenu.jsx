@@ -16,10 +16,8 @@ export default function MobileMenu({ open, onClose, categories, onLogout }) {
 
   return (
     <div className="fixed inset-0 z-50 md:hidden">
-      {/* Dark background – click it to close */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      {/* Side panel */}
       <aside className="absolute left-0 top-0 flex h-full w-72 max-w-[85%] flex-col bg-white shadow-xl">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="text-lg font-bold">

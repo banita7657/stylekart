@@ -40,7 +40,6 @@ class Order(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders"
     )
 
-    # Copy (snapshot) of the shipping address at the time of ordering
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=15)
     address_line = models.CharField(max_length=255)
@@ -71,7 +70,6 @@ class OrderItem(models.Model):
         Product, on_delete=models.SET_NULL, null=True, blank=True
     )
 
-    # Snapshot of the product at the time of ordering
     product_name = models.CharField(max_length=200)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     size = models.CharField(max_length=20, blank=True)

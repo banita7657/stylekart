@@ -14,7 +14,6 @@ import WishlistButton from "../components/WishlistButton";
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  // key={slug} gives every product a fresh component (size, quantity and messages reset)
   return <ProductDetailContent key={slug} slug={slug} />;
 }
 
@@ -89,7 +88,6 @@ function ProductDetailContent({ slug }) {
     }
   }
 
-  // ----- Early returns (AFTER all hooks) -----
   if (loading) return <Loader />;
 
   if (notFound) {
@@ -117,7 +115,6 @@ function ProductDetailContent({ slug }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500">
         <Link to="/" className="hover:text-black">Home</Link>
         <span className="mx-1">/</span>
@@ -129,10 +126,8 @@ function ProductDetailContent({ slug }) {
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
-        {/* Left: images */}
         <ImageGallery key={product.id} images={product.images} productName={product.name} />
 
-        {/* Right: info */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
             {product.category.name}
@@ -146,7 +141,6 @@ function ProductDetailContent({ slug }) {
           <p className="mt-3 text-2xl font-bold">{formatPrice(product.price)}</p>
           <StockStatus stock={product.stock} />
 
-          {/* Size selector */}
           {hasSizes && (
             <div className="mt-6">
               <div className="mb-2 flex items-center justify-between">
@@ -178,7 +172,6 @@ function ProductDetailContent({ slug }) {
             </div>
           )}
 
-          {/* Quantity selector */}
           {product.in_stock && (
             <div className="mt-6">
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">Quantity</h2>
@@ -186,7 +179,6 @@ function ProductDetailContent({ slug }) {
             </div>
           )}
 
-          {/* Success / error message */}
           {message && (
             <div
               role="alert"
@@ -216,7 +208,6 @@ function ProductDetailContent({ slug }) {
             <WishlistButton productId={product.id} variant="button" />
           </div>
 
-                    {/* Add to cart – mobile: sticks to the bottom of the screen */}
           <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t bg-white px-4 py-3 md:hidden">
             <button
               type="button"
@@ -233,7 +224,6 @@ function ProductDetailContent({ slug }) {
             <Truck size={18} /> Cash on Delivery available
           </p>
 
-          {/* Description */}
           {product.description && (
             <div className="mt-8 border-t pt-6">
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">Product Details</h2>

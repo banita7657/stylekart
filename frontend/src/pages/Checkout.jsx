@@ -32,12 +32,10 @@ export default function Checkout() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
 
-  // Fresh cart
   useEffect(() => {
     fetchCart();
   }, [fetchCart]);
 
-  // Saved addresses
   useEffect(() => {
     let ignore = false;
 
@@ -121,7 +119,6 @@ export default function Checkout() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          {/* 1) Address */}
           <section className="rounded-lg border p-5">
             <StepTitle number={1}>Delivery Address</StepTitle>
 
@@ -182,7 +179,6 @@ export default function Checkout() {
             )}
           </section>
 
-          {/* 2) Payment */}
           <section className="rounded-lg border p-5">
             <StepTitle number={2}>Payment Method</StepTitle>
             <label className="flex gap-3 rounded-lg border border-black bg-gray-50 p-4">
@@ -194,7 +190,6 @@ export default function Checkout() {
             </label>
           </section>
 
-          {/* 3) Review */}
           <section className="rounded-lg border p-5">
             <StepTitle number={3}>Review Items</StepTitle>
             <ul className="divide-y">
@@ -222,7 +217,6 @@ export default function Checkout() {
           </section>
         </div>
 
-        {/* Summary + Place order */}
         <div className="lg:sticky lg:top-40 lg:self-start">
           <OrderSummary itemCount={cart.total_items} total={cart.total_price}>
             {error && (

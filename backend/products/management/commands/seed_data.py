@@ -7,7 +7,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 from products.models import Category, Product, ProductImage
 
-# Background colour (Red, Green, Blue) for each category's placeholder images
 CATEGORY_COLORS = {
     "Men": (37, 99, 235),
     "Women": (219, 39, 119),
@@ -16,7 +15,6 @@ CATEGORY_COLORS = {
     "Accessories": (124, 58, 237),
 }
 
-# (category, name, price, sizes, stock, description)
 PRODUCTS = [
     ("Men", "Classic Cotton T-Shirt", "499.00", "S,M,L,XL", 50, "Soft 100% cotton crew-neck t-shirt for everyday wear."),
     ("Men", "Slim Fit Denim Jeans", "1299.00", "30,32,34,36", 30, "Stretchable slim-fit jeans with a mid-rise waist."),

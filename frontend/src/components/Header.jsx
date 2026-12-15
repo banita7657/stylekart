@@ -19,7 +19,6 @@ export default function Header() {
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
 
-  // Close the account dropdown when clicking anywhere outside it
   useEffect(() => {
     function handleClickOutside(event) {
       if (accountRef.current && !accountRef.current.contains(event.target)) {
@@ -46,14 +45,11 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
-      {/* 1) Thin announcement bar */}
       <div className="bg-black py-1.5 text-center text-xs text-white">
         Cash on Delivery available on all orders
       </div>
 
-      {/* 2) Main row: menu button, logo, search, account, wishlist, cart */}
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-8">
-        {/* CHANGED (Phase 12): bigger tap area on phones */}
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
@@ -94,7 +90,6 @@ export default function Header() {
                     <Package size={16} /> My Orders
                   </Link>
 
-                  {/* NEW: My Wishlist link in the dropdown */}
                   <Link
                     to="/wishlist"
                     onClick={() => setAccountOpen(false)}
@@ -122,7 +117,6 @@ export default function Header() {
             </Link>
           )}
 
-          {/* NEW: Wishlist heart icon with count badge */}
           <Link
             to="/wishlist"
             className="relative hover:text-brand"
@@ -147,12 +141,10 @@ export default function Header() {
         </div>
       </div>
 
-      {/* 3) Search bar on its own row – mobile only */}
       <div className="px-4 pb-3 md:hidden">
         <SearchBar />
       </div>
 
-      {/* 4) Category menu – tablet and desktop */}
       <nav className="hidden border-t md:block">
         <ul className="mx-auto flex max-w-7xl gap-8 px-4">
           <li>

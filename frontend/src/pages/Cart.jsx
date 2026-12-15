@@ -13,7 +13,6 @@ export default function Cart() {
   const [busyItemId, setBusyItemId] = useState(null);
   const [error, setError] = useState("");
 
-  // Always show fresh prices and stock when the page opens
   useEffect(() => {
     fetchCart();
   }, [fetchCart]);
@@ -76,7 +75,6 @@ export default function Cart() {
       )}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-        {/* Items */}
         <ul className="divide-y border-y">
           {cart.items.map((item) => {
             const busy = busyItemId === item.id;
@@ -132,7 +130,6 @@ export default function Cart() {
           })}
         </ul>
 
-        {/* Summary */}
         <div className="lg:sticky lg:top-40 lg:self-start">
           <OrderSummary itemCount={cart.total_items} total={cart.total_price}>
             {hasStockProblem && (

@@ -34,9 +34,7 @@ export default function Home() {
 
   return (
     <div>
-           {/* 1) Hero banner */}
       <section className="bg-rose-50">
-        {/* Tablet & desktop: the full designed banner image */}
         <div className="relative mx-auto hidden max-w-[1672px] md:block">
           <img
             src={heroBanner}
@@ -46,7 +44,6 @@ export default function Home() {
             className="block h-auto w-full"
           />
 
-          {/* Invisible clickable areas on top of the buttons drawn in the image */}
           <Link
             to="/products"
             aria-label="Shop now"
@@ -59,7 +56,6 @@ export default function Home() {
           />
         </div>
 
-        {/* Phone: real text + the photo part of the banner */}
         <div className="md:hidden">
           <div className="flex flex-col items-start gap-4 px-4 pt-8 pb-6">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand">
@@ -96,7 +92,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2) Shop by category */}
       <section className="mx-auto max-w-7xl px-4 py-10">
         <h2 className="mb-6 text-2xl font-bold">Shop by Category</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -123,7 +118,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3) New arrivals */}
       <section className="mx-auto max-w-7xl px-4">
         <div className="mb-6 flex items-end justify-between">
           <h2 className="text-2xl font-bold">New Arrivals</h2>

@@ -9,7 +9,7 @@ import { formatDate } from "../utils/formatDate";
 import { formatPrice } from "../utils/formatPrice";
 import usePageTitle from "../hooks/usePageTitle";
 
-const PAGE_SIZE = 12; // must match PAGE_SIZE in backend/config/settings.py
+const PAGE_SIZE = 12;
 
 export default function MyOrders() {
   usePageTitle("My Orders");

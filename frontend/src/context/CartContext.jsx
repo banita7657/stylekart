@@ -10,7 +10,6 @@ export function CartProvider({ children }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
-  // We remember WHOSE cart we loaded, so a new user never sees the old user's cart
   const [cartData, setCartData] = useState({ ownerId: null, cart: EMPTY_CART });
 
   const cartLoaded = userId !== null && cartData.ownerId === userId;

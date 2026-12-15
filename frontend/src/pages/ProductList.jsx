@@ -23,18 +23,15 @@ export default function ProductList() {
   const [showFilters, setShowFilters] = useState(false);
   const [result, setResult] = useState({ key: null, data: null, error: "" });
 
-  // 1) Read everything from the URL
   const query = searchParams.get("q") || "";
   const ordering = searchParams.get("ordering") || "-created_at";
   const minPrice = searchParams.get("min_price") || "";
   const maxPrice = searchParams.get("max_price") || "";
   const currentPage = Number(searchParams.get("page") || 1);
 
-  // 2) A text that is different for every different request
   const requestKey = [slug, query, ordering, minPrice, maxPrice, currentPage].join("|");
   const loading = result.key !== requestKey;
 
-  // 3) Fetch products whenever the URL changes
   useEffect(() => {
     let ignore = false;
 
@@ -63,7 +60,6 @@ export default function ProductList() {
     };
   }, [requestKey, slug, query, ordering, minPrice, maxPrice, currentPage]);
 
-  // 4) Helper to change URL parameters
   function updateParams(changes) {
     const next = new URLSearchParams(searchParams);
     Object.entries(changes).forEach(([key, value]) => {
@@ -83,7 +79,6 @@ export default function ProductList() {
     updateParams({ min_price: "", max_price: "" });
   }
 
-  // 5) Page title
   const categoryName = categories.find((category) => category.slug === slug)?.name;
   let title = "All Products";
   if (slug) title = categoryName || slug;
@@ -95,14 +90,12 @@ export default function ProductList() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-gray-500">
         <Link to="/" className="hover:text-black">Home</Link>
         <span className="mx-1">/</span>
         <span className="text-gray-900">{title}</span>
       </nav>
 
-      {/* Title + count + sort */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
@@ -139,7 +132,6 @@ export default function ProductList() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        {/* Sidebar filters */}
         <aside
           className={`${showFilters ? "block" : "hidden"} space-y-6 rounded-lg border p-4 lg:block lg:border-0 lg:p-0`}
         >
@@ -192,7 +184,6 @@ export default function ProductList() {
           )}
         </aside>
 
-        {/* Results */}
         <section>
           {loading && <Loader />}
 
