@@ -158,6 +158,19 @@ export default function OrderDetail() {
         <section className="rounded-lg border p-5 text-sm">
           <h2 className="mb-2 font-bold">Payment</h2>
           <p className="text-gray-600">{order.payment_method_display}</p>
+                    {Number(order.discount_amount) > 0 && (
+            <div className="mt-3 space-y-1 border-t pt-3">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Items total</span>
+                <span>{formatPrice(order.items_total)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Coupon ({order.coupon_code})</span>
+                <span className="font-medium text-green-700">-{formatPrice(order.discount_amount)}</span>
+              </div>
+            </div>
+          )}
+          
           <div className="mt-3 flex justify-between border-t pt-3 text-base font-bold">
             <span>Total</span>
             <span>{formatPrice(order.total_amount)}</span>

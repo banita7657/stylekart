@@ -24,7 +24,10 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "price", "category", "main_image", "in_stock"]
+        fields = [
+            "id", "name", "slug", "price", "mrp", "discount_percent",
+            "category", "main_image", "in_stock",
+        ]
 
     def get_main_image(self, product):
         images = product.images.all()
@@ -48,7 +51,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "id", "name", "slug", "description", "price",
+            "id", "name", "slug", "description", "price", "mrp", "discount_percent",
             "sizes", "stock", "in_stock", "category", "images", "created_at",
         ]
         

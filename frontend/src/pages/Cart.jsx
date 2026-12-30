@@ -6,6 +6,7 @@ import OrderSummary from "../components/OrderSummary";
 import QuantitySelector from "../components/QuantitySelector";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
+import Price from "../components/Price";
 
 export default function Cart() {
   const { cart, cartLoaded, fetchCart, updateQuantity, removeItem } = useCart();
@@ -97,7 +98,8 @@ export default function Cart() {
                       {product.name}
                     </Link>
                     {item.size && <p className="mt-1 text-sm text-gray-500">Size: {item.size}</p>}
-                    <p className="text-sm text-gray-500">{formatPrice(product.price)} each</p>
+
+                    <Price product={product} className="mt-1 text-sm" />
                     {item.quantity > product.stock && (
                       <p className="mt-1 text-xs font-semibold text-red-600">
                         {product.stock === 0
@@ -131,7 +133,7 @@ export default function Cart() {
         </ul>
 
         <div className="lg:sticky lg:top-40 lg:self-start">
-          <OrderSummary itemCount={cart.total_items} total={cart.total_price}>
+          <OrderSummary cart={cart}>
             {hasStockProblem && (
               <p className="mb-3 text-xs font-semibold text-red-600">
                 Please fix the stock problems in your cart before checking out.

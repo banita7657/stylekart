@@ -93,6 +93,7 @@ export default function Checkout() {
           "Could not place your order. Please try again."
       );
       setPlacing(false);
+      fetchCart();
     }
   }
 

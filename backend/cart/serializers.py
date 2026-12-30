@@ -7,10 +7,12 @@ from .models import Cart, CartItem
 
 
 class CartProductSerializer(ProductListSerializer):
-    """Product info shown inside the cart (adds stock, removes category)."""
 
     class Meta(ProductListSerializer.Meta):
-        fields = ["id", "name", "slug", "price", "main_image", "stock", "in_stock"]
+        fields = [
+            "id", "name", "slug", "price", "mrp", "discount_percent",
+            "main_image", "stock", "in_stock",
+        ]
 
 
 class CartItemSerializer(serializers.ModelSerializer):
@@ -26,10 +28,18 @@ class CartSerializer(serializers.ModelSerializer):
     items = CartItemSerializer(many=True, read_only=True)
     total_items = serializers.IntegerField(read_only=True)
     total_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-
+    total_mrp = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    coupon_code = serializers.CharField(source="coupon.code", default="", read_only=True)
+    coupon_problem = serializers.CharField(read_only=True)
+    coupon_discount = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    final_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    
     class Meta:
         model = Cart
-        fields = ["id", "items", "total_items", "total_price"]
+        fields = [
+            "id", "items", "total_items", "total_price", "total_mrp",
+            "coupon_code", "coupon_problem", "coupon_discount", "final_price",
+        ]
 
 
 class AddToCartSerializer(serializers.Serializer):

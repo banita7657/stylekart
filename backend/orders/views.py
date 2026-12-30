@@ -5,7 +5,7 @@ from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from coupons.models import Coupon
 from cart.models import Cart
 from products.models import Product
 
@@ -19,7 +19,6 @@ from .serializers import (
 
 
 class AddressViewSet(viewsets.ModelViewSet):
-    """List, create, update and delete MY addresses."""
 
     serializer_class = AddressSerializer
     permission_classes = [IsAuthenticated]
@@ -48,7 +47,6 @@ class AddressViewSet(viewsets.ModelViewSet):
 
 
 class CheckoutView(APIView):
-    """POST /api/orders/checkout/ -> turn my cart into an order (Cash on Delivery)."""
 
     permission_classes = [IsAuthenticated]
 
@@ -85,6 +83,18 @@ class CheckoutView(APIView):
             total = sum(
                 (item.product.price * item.quantity for item in cart_items), Decimal("0.00")
             )
+            
+            discount = Decimal("0.00")
+            coupon = Coupon.objects.select_for_update().filter(pk=cart.coupon_id).first()
+            if coupon:
+                problem = coupon.get_problem(request.user, total)
+                if problem:
+                    return Response(
+                        {"detail": f"{problem} Please remove the coupon and try again."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                discount = coupon.get_discount(total)
+                
             order = Order.objects.create(
                 user=request.user,
                 full_name=address.full_name,
@@ -94,7 +104,10 @@ class CheckoutView(APIView):
                 state=address.state,
                 pincode=address.pincode,
                 payment_method=payment_method,
-                total_amount=total,
+                coupon=coupon,
+                coupon_code=coupon.code if coupon else "",
+                discount_amount=discount,
+                total_amount=total - discount,
             )
 
             for item in cart_items:
@@ -110,6 +123,8 @@ class CheckoutView(APIView):
                 item.product.save(update_fields=["stock"])
 
             cart.items.all().delete()
+            cart.coupon = None
+            cart.save()
 
         order = Order.objects.prefetch_related("items__product__images").get(pk=order.pk)
         data = OrderDetailSerializer(order, context={"request": request}).data
@@ -117,7 +132,6 @@ class CheckoutView(APIView):
 
 
 class OrderViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/orders/ (my orders) and GET /api/orders/<id>/ (one of my orders)."""
 
     permission_classes = [IsAuthenticated]
 

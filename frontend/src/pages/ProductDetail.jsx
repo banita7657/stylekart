@@ -7,7 +7,7 @@ import Loader from "../components/Loader";
 import QuantitySelector from "../components/QuantitySelector";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { formatPrice } from "../utils/formatPrice";
+import Price from "../components/Price";
 import usePageTitle from "../hooks/usePageTitle";
 import WishlistButton from "../components/WishlistButton";
 import ProductReviews from "../components/ProductReviews";
@@ -147,7 +147,7 @@ function ProductDetailContent({ slug }) {
             <WishlistButton productId={product.id} className="shrink-0 border md:hidden" />
           </div>
 
-          <p className="mt-3 text-2xl font-bold">{formatPrice(product.price)}</p>
+          <Price product={product} className="mt-3 text-2xl" />
           <StockStatus stock={product.stock} />
 
           {hasSizes && (

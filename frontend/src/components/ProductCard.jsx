@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { formatPrice } from "../utils/formatPrice";
+import Price from "./Price";
 import WishlistButton from "./WishlistButton";
 
 export default function ProductCard({ product }) {
@@ -32,7 +32,7 @@ export default function ProductCard({ product }) {
           <h3 className="line-clamp-1 text-sm font-medium text-gray-900 group-hover:text-brand">
             {product.name}
           </h3>
-          <p className="text-sm font-semibold">{formatPrice(product.price)}</p>
+          <Price product={product} />
         </div>
       </Link>
 

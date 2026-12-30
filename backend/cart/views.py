@@ -3,13 +3,14 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from coupons.models import Coupon
 
 from .models import Cart, CartItem
 from .serializers import AddToCartSerializer, CartSerializer, UpdateCartItemSerializer
 
 
 def get_cart_response(request, status_code=status.HTTP_200_OK):
-    """Return the logged-in user's full cart as a Response."""
+
     cart, _ = Cart.objects.get_or_create(user=request.user)
     cart = Cart.objects.prefetch_related("items__product__images").get(pk=cart.pk)
     serializer = CartSerializer(cart, context={"request": request})
@@ -17,7 +18,7 @@ def get_cart_response(request, status_code=status.HTTP_200_OK):
 
 
 class CartView(APIView):
-    """GET /api/cart/ -> my cart"""
+ 
 
     permission_classes = [IsAuthenticated]
 
@@ -26,7 +27,6 @@ class CartView(APIView):
 
 
 class CartItemAddView(APIView):
-    """POST /api/cart/items/ -> add a product (or increase its quantity)"""
 
     permission_classes = [IsAuthenticated]
 
@@ -63,8 +63,6 @@ class CartItemAddView(APIView):
 
 
 class CartItemDetailView(APIView):
-    """PATCH /api/cart/items/<id>/ -> change quantity
-       DELETE /api/cart/items/<id>/ -> remove item"""
 
     permission_classes = [IsAuthenticated]
 
@@ -90,4 +88,32 @@ class CartItemDetailView(APIView):
     def delete(self, request, pk):
         item = self.get_item(request, pk)
         item.delete()
+        return get_cart_response(request)
+    
+class CartCouponView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        code = str(request.data.get("code", "")).strip().upper()
+        if not code:
+            return Response(
+                {"detail": "Please enter a coupon code."}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        cart, _ = Cart.objects.get_or_create(user=request.user)
+        coupon = Coupon.objects.filter(code=code).first()
+        if coupon:
+            problem = coupon.get_problem(request.user, cart.total_price)
+        else:
+            problem = "This coupon is not valid."
+        if problem:
+            return Response({"detail": problem}, status=status.HTTP_400_BAD_REQUEST)
+
+        cart.coupon = coupon
+        cart.save()
+        return get_cart_response(request)
+
+    def delete(self, request):
+        Cart.objects.filter(user=request.user).update(coupon=None)
         return get_cart_response(request)

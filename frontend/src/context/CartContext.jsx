@@ -53,7 +53,15 @@ export function CartProvider({ children }) {
     const response = await api.delete(`/cart/items/${itemId}/`);
     saveCart(response.data);
   }
+    async function applyCoupon(code) {
+    const response = await api.post("/cart/coupon/", { code });
+    saveCart(response.data);
+  }
 
+  async function removeCoupon() {
+    const response = await api.delete("/cart/coupon/");
+    saveCart(response.data);
+  }
   const value = {
     cart,
     cartLoaded,
@@ -62,6 +70,8 @@ export function CartProvider({ children }) {
     addToCart,
     updateQuantity,
     removeItem,
+    applyCoupon,
+    removeCoupon,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

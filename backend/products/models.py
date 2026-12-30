@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
@@ -32,6 +33,11 @@ class Product(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
     )
+    mrp = models.DecimalField(
+        "MRP", max_digits=10, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)],
+        help_text="Original price. Leave empty if there is no discount",
+    )
     sizes = models.CharField(
         max_length=100, blank=True, help_text="Comma-separated, e.g. S,M,L,XL"
     )
@@ -53,6 +59,21 @@ class Product(models.Model):
                 counter += 1
             self.slug = slug
         super().save(*args, **kwargs)
+
+
+    def clean(self):
+        if self.mrp is not None and self.price is not None and self.mrp < self.price:
+            raise ValidationError("MRP cannot be less than the selling price.")
+
+    @property
+    def full_price(self):
+        return self.mrp if self.mrp and self.mrp > self.price else self.price
+
+    @property
+    def discount_percent(self):
+        if self.full_price == self.price:
+            return 0
+        return int((self.full_price - self.price) * 100 / self.full_price)
 
     @property
     def size_list(self):
