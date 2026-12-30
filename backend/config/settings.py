@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "cart",
     "orders",
     "wishlist", 
+    "reviews",
 ]
 AUTH_USER_MODEL = "accounts.User"
 
@@ -167,3 +168,5 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@stylekart.local")
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 PASSWORD_RESET_TIMEOUT = 60 * 60
+
+

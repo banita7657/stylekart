@@ -6,6 +6,7 @@ import Loader from "../components/Loader";
 import Pagination from "../components/Pagination";
 import PriceFilter from "../components/PriceFilter";
 import ProductCard from "../components/ProductCard";
+import SizeFilter from "../components/SizeFilter";
 import { useCategories } from "../hooks/useCategories";
 import usePageTitle from "../hooks/usePageTitle";
 
@@ -27,9 +28,13 @@ export default function ProductList() {
   const ordering = searchParams.get("ordering") || "-created_at";
   const minPrice = searchParams.get("min_price") || "";
   const maxPrice = searchParams.get("max_price") || "";
+
+  const size = searchParams.get("size") || "";
+  const inStock = searchParams.get("in_stock") === "true";
+
   const currentPage = Number(searchParams.get("page") || 1);
 
-  const requestKey = [slug, query, ordering, minPrice, maxPrice, currentPage].join("|");
+  const requestKey = [slug, query, ordering, minPrice, maxPrice, size, inStock, currentPage].join("|");
   const loading = result.key !== requestKey;
 
   useEffect(() => {
@@ -40,6 +45,8 @@ export default function ProductList() {
     if (query) params.search = query;
     if (minPrice) params.min_price = minPrice;
     if (maxPrice) params.max_price = maxPrice;
+    if (size) params.size = size;
+    if (inStock) params.in_stock = true;
 
     api
       .get("/products/", { params })
@@ -58,7 +65,7 @@ export default function ProductList() {
     return () => {
       ignore = true;
     };
-  }, [requestKey, slug, query, ordering, minPrice, maxPrice, currentPage]);
+    }, [requestKey, slug, query, ordering, minPrice, maxPrice, size, inStock, currentPage]);
 
   function updateParams(changes) {
     const next = new URLSearchParams(searchParams);
@@ -76,7 +83,7 @@ export default function ProductList() {
   }
 
   function clearFilters() {
-    updateParams({ min_price: "", max_price: "" });
+    updateParams({ min_price: "", max_price: "", size: "", in_stock: "" });
   }
 
   const categoryName = categories.find((category) => category.slug === slug)?.name;
@@ -85,7 +92,7 @@ export default function ProductList() {
   if (query) title = `Search results for "${query}"`;
   usePageTitle(title);
 
-  const hasPriceFilter = Boolean(minPrice || maxPrice);
+  const hasFilters = Boolean(minPrice || maxPrice || size || inStock);
   const data = result.data;
 
   return (
@@ -173,13 +180,34 @@ export default function ProductList() {
             }}
           />
 
-          {hasPriceFilter && (
+                 <SizeFilter
+            key={`${slug}|${query}`}
+            category={slug}
+            search={query}
+            selected={size ? size.split(",") : []}
+            onChange={(sizes) => updateParams({ size: sizes.join(",") })}
+          />
+
+          <div>
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide">Availability</h2>
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={inStock}
+                onChange={(event) => updateParams({ in_stock: event.target.checked ? "true" : "" })}
+                className="h-4 w-4 accent-brand"
+              />
+              In stock only
+            </label>
+          </div>
+
+          {hasFilters && (
             <button
               type="button"
               onClick={clearFilters}
               className="text-sm font-medium text-brand hover:underline"
             >
-              Clear price filter
+              Clear filters
             </button>
           )}
         </aside>

@@ -11,3 +11,5 @@ staticfiles/
 node_modules/
 dist/
 
+
+*.sql

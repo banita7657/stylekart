@@ -60,7 +60,7 @@ export default function Header() {
         </button>
 
         <Link to="/" className="text-2xl font-extrabold tracking-tight">
-          Style<span className="text-brand">Kart</span>
+          Style<span className="text-brand">Cart</span>
         </Link>
 
         <div className="hidden max-w-xl flex-1 md:block">

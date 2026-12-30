@@ -135,9 +135,18 @@ SQL
 
 ## Step 6: Get the code and set up Django
 
+Your GitHub repo is **private**, so the server needs permission to download it. Give it a read-only **deploy key**:
+
+```bash
+ssh-keygen -t ed25519 -C "stylekart-server" -f ~/.ssh/id_ed25519 -N ""
+cat ~/.ssh/id_ed25519.pub
+```
+
+Copy the line it prints. On GitHub, open the repo → **Settings → Deploy keys → Add deploy key**. Paste it, name it `aws-server`, leave **Allow write access** unticked and click **Add key**. Then:
+
 ```bash
 cd ~
-git clone https://github.com/banita7657/stylekart.git
+git clone git@github.com:banita7657/stylekart.git
 cd ~/stylekart/backend
 python3 -m venv venv
 source venv/bin/activate

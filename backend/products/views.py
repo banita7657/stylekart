@@ -1,7 +1,13 @@
 from django.shortcuts import render
 from rest_framework import viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter
+
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .filters import ProductFilter, ProductSearchFilter, size_sort_key
+
 from rest_framework.permissions import AllowAny
-from .filters import ProductFilter
 from .models import Category, Product
 from .pagination import ProductPagination
 from .serializers import (
@@ -12,7 +18,6 @@ from .serializers import (
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/categories/  and  GET /api/categories/<slug>/"""
 
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
@@ -23,8 +28,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/products/  and  GET /api/products/<slug>/"""
-
+    
     queryset = (
         Product.objects.filter(is_active=True)
         .select_related("category")
@@ -36,7 +40,10 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = ProductPagination
 
     filterset_class = ProductFilter
-    search_fields = ["name", "description", "category__name"]
+    filter_backends = [DjangoFilterBackend, ProductSearchFilter, OrderingFilter]
+    search_fields = ["$name", "$description", "$category__name"]
+    
+    
     ordering_fields = ["price", "created_at", "name"]
     ordering = ["-created_at"]
 
@@ -45,5 +52,12 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             return ProductDetailSerializer
         return ProductListSerializer
     
+    
+    @action(detail=False)
+    def sizes(self, request):
+        """GET /api/products/sizes/ -> every size in this category or search."""
+        products = self.filter_queryset(self.get_queryset())
+        sizes = {size for product in products for size in product.size_list}
+        return Response(sorted(sizes, key=size_sort_key))
     
     

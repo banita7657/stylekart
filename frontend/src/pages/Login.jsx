@@ -28,7 +28,8 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   const redirectTo = location.state?.from?.pathname || "/";
-  const successMessage = location.state?.message;
+  const message = location.state?.message;
+  const messageType = location.state?.messageType || "success";
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -66,7 +67,7 @@ export default function Login() {
         </>
       }
     >
-      {successMessage && <Alert type="success">{successMessage}</Alert>}
+      {message && <Alert type={messageType}>{message}</Alert>}
       <Alert>{errors.form}</Alert>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">

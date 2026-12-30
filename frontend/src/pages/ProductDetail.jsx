@@ -10,6 +10,7 @@ import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
 import usePageTitle from "../hooks/usePageTitle";
 import WishlistButton from "../components/WishlistButton";
+import ProductReviews from "../components/ProductReviews";
 
 
 export default function ProductDetail() {
@@ -60,7 +61,15 @@ function ProductDetailContent({ slug }) {
     setMessage(null);
 
     if (!isAuthenticated) {
-      navigate("/login", { state: { from: location } });
+
+      navigate("/login", {
+        state: {
+          from: location,
+          message: "Please log in to add this item to your cart.",
+          messageType: "info",
+        },
+      });
+
       return;
     }
 
@@ -234,6 +243,7 @@ function ProductDetailContent({ slug }) {
           )}
         </div>
       </div>
+      <ProductReviews slug={slug} />
     </div>
   );
 }

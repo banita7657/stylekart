@@ -5,7 +5,7 @@ import Loader from "../components/Loader";
 import ProductCard from "../components/ProductCard";
 import { useCategories } from "../hooks/useCategories";
 import usePageTitle from "../hooks/usePageTitle";
-import heroBanner from "../assets/hero-banner.png";
+import heroBanner from "../assets/hero-banner.webp";
 
 
 const CATEGORY_COLORS = [
