@@ -1,6 +1,7 @@
 from django.conf import settings
-from django.db import models
-
+from django.core.exceptions import ValidationError
+from django.db import models, transaction
+from django.db.models import F
 from products.models import Product
 
 
@@ -70,6 +71,30 @@ class Order(models.Model):
     def items_total(self):
         return self.total_amount + self.discount_amount
     
+    def clean(self):
+        old_status = Order.objects.filter(pk=self.pk).values_list("status", flat=True).first()
+        if old_status == self.Status.CANCELLED and self.status != self.Status.CANCELLED:
+            raise ValidationError("A cancelled order cannot be opened again.")
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            # Lock the order so its stock can never be restored twice
+            old_status = (
+                Order.objects.select_for_update()
+                .filter(pk=self.pk)
+                .values_list("status", flat=True)
+                .first()
+            )
+            super().save(*args, **kwargs)
+
+            was_open = old_status is not None and old_status != self.Status.CANCELLED
+            if was_open and self.status == self.Status.CANCELLED:
+                self.restore_stock()
+
+    def restore_stock(self):
+        for item in self.items.exclude(product=None).order_by("product_id"):
+            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+            
     def __str__(self):
         return f"Order #{self.id} by {self.user.email}"
 

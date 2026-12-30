@@ -219,7 +219,7 @@ export default function Checkout() {
         </div>
 
         <div className="lg:sticky lg:top-40 lg:self-start">
-          <OrderSummary itemCount={cart.total_items} total={cart.total_price}>
+            <OrderSummary cart={cart}>
             {error && (
               <p role="alert" className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}

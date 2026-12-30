@@ -66,14 +66,22 @@ class CheckoutView(APIView):
             )
 
         with transaction.atomic():
+            products = {}
+            needed = {}
             for item in cart_items:
-                product = Product.objects.select_for_update().get(pk=item.product_id)
+                # The same product can be in the cart in two sizes, so load it only once
+                if item.product_id not in products:
+                    products[item.product_id] = Product.objects.select_for_update().get(
+                        pk=item.product_id
+                    )
+                product = products[item.product_id]
+                needed[product.id] = needed.get(product.id, 0) + item.quantity
                 if not product.is_active:
                     return Response(
                         {"detail": f"'{product.name}' is no longer available. Please remove it from your cart."},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
-                if item.quantity > product.stock:
+                if needed[product.id] > product.stock:
                     return Response(
                         {"detail": f"Only {product.stock} of '{product.name}' left in stock. Please update your cart."},
                         status=status.HTTP_400_BAD_REQUEST,
