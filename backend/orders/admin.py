@@ -20,8 +20,12 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "full_name", "total_amount", "coupon_code", "payment_method", "status", "created_at"]
-    readonly_fields = ["coupon", "coupon_code", "discount_amount"]
+    list_display = ["id", "user", "full_name", "total_amount", "coupon_code", "payment_method", "is_paid", "status", "created_at"]
+    readonly_fields = [
+        "coupon", "coupon_code", "discount_amount",
+        "is_paid", "paid_at", "razorpay_order_id", "razorpay_payment_id",
+    ]
+    list_filter = ["status", "payment_method", "is_paid", "created_at"]
     list_editable = ["status"]
     search_fields = ["user__email", "full_name", "phone"]
     inlines = [OrderItemInline]

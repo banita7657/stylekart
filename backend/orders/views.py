@@ -102,7 +102,13 @@ class CheckoutView(APIView):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 discount = coupon.get_discount(total)
-                
+            if payment_method == Order.PaymentMethod.RAZORPAY and total - discount < 1:
+                return Response(
+                    {"detail": "Online payment needs at least ₹1. Please choose Cash on Delivery."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+ 
             order = Order.objects.create(
                 user=request.user,
                 full_name=address.full_name,

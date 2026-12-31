@@ -8,6 +8,22 @@ import OrderSummary from "../components/OrderSummary";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
 import usePageTitle from "../hooks/usePageTitle";
+import { payOnline } from "../utils/razorpay";
+
+
+const PAYMENT_METHODS = [
+  {
+    value: "RAZORPAY",
+    title: "Pay Online",
+    text: "UPI, cards, netbanking and wallets. Secured by Razorpay.",
+  },
+  {
+    value: "COD",
+    title: "Cash on Delivery",
+    text: "Pay in cash when your order is delivered.",
+  },
+];
+
 
 function StepTitle({ number, children }) {
   return (
@@ -29,6 +45,7 @@ export default function Checkout() {
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("COD");
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
 
@@ -81,9 +98,15 @@ export default function Checkout() {
     try {
       const response = await api.post("/orders/checkout/", {
         address_id: selectedAddressId,
-        payment_method: "COD",
+        payment_method: paymentMethod,
       });
-      navigate(`/order-success/${response.data.id}`, { replace: true });
+            const order = response.data;
+      let done = true;
+      if (paymentMethod === "RAZORPAY") {
+        // The order is already saved. If payment fails, they can pay from the order page.
+        done = await payOnline(order).catch(() => false);
+      }
+      navigate(done ? `/order-success/${order.id}` : `/my-orders/${order.id}`, { replace: true });
       fetchCart();
     } catch (err) {
       const data = err.response?.data;
@@ -182,13 +205,33 @@ export default function Checkout() {
 
           <section className="rounded-lg border p-5">
             <StepTitle number={2}>Payment Method</StepTitle>
-            <label className="flex gap-3 rounded-lg border border-black bg-gray-50 p-4">
-              <input type="radio" checked readOnly className="mt-1 accent-black" />
-              <div className="text-sm">
-                <p className="font-semibold">Cash on Delivery</p>
-                <p className="text-gray-600">Pay in cash when your order is delivered.</p>
-              </div>
-            </label>
+                        <div className="space-y-3">
+              {PAYMENT_METHODS.map((method) => {
+                const selected = paymentMethod === method.value;
+                return (
+                  <label
+                    key={method.value}
+                    className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${
+                      selected ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-400"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={method.value}
+                      checked={selected}
+                      onChange={() => setPaymentMethod(method.value)}
+                      disabled={placing}
+                      className="mt-1 accent-black"
+                    />
+                    <div className="text-sm">
+                      <p className="font-semibold">{method.title}</p>
+                      <p className="text-gray-600">{method.text}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
           </section>
 
           <section className="rounded-lg border p-5">
@@ -231,7 +274,7 @@ export default function Checkout() {
               disabled={placing || !selectedAddressId}
               className="w-full rounded-full bg-brand py-3 text-sm font-semibold uppercase tracking-wide text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-gray-300"
             >
-              {placing ? "Placing order..." : "Place Order"}
+            {placing ? "Please wait..." : paymentMethod === "RAZORPAY" ? "Pay Now" : "Place Order"}
             </button>
             <Link to="/cart" className="mt-3 block text-center text-sm text-gray-600 hover:underline">
               Back to cart

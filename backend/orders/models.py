@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import F
 from products.models import Product
+from django.utils import timezone
 
 
 class Address(models.Model):
@@ -36,6 +37,7 @@ class Order(models.Model):
 
     class PaymentMethod(models.TextChoices):
         COD = "COD", "Cash on Delivery"
+        RAZORPAY = "RAZORPAY", "Online payment"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders"
@@ -51,6 +53,8 @@ class Order(models.Model):
     payment_method = models.CharField(
         max_length=10, choices=PaymentMethod.choices, default=PaymentMethod.COD
     )
+    
+    
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.PENDING
     )
@@ -61,6 +65,10 @@ class Order(models.Model):
     coupon_code = models.CharField(max_length=20, blank=True)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    is_paid = models.BooleanField("Paid online", default=False)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    razorpay_order_id = models.CharField(max_length=50, blank=True)
+    razorpay_payment_id = models.CharField(max_length=50, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -90,6 +98,18 @@ class Order(models.Model):
             was_open = old_status is not None and old_status != self.Status.CANCELLED
             if was_open and self.status == self.Status.CANCELLED:
                 self.restore_stock()
+
+    def mark_paid(self, payment_id):
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=self.pk)
+            if not order.is_paid:
+                order.is_paid = True
+                order.paid_at = timezone.now()
+                order.razorpay_payment_id = payment_id
+                if order.status == self.Status.PENDING:
+                    order.status = self.Status.CONFIRMED
+                order.save()
+        self.refresh_from_db()
 
     def restore_stock(self):
         for item in self.items.exclude(product=None).order_by("product_id"):

@@ -89,7 +89,7 @@ class OrderDetailSerializer(OrderListSerializer):
     items_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     class Meta(OrderListSerializer.Meta):
         fields = OrderListSerializer.Meta.fields + [
-            "payment_method", "payment_method_display",
+            "payment_method", "payment_method_display", "is_paid",
             "full_name", "phone", "address_line", "city", "state", "pincode",
             "items", "items_total", "coupon_code", "discount_amount", "updated_at",
         ]

@@ -63,7 +63,7 @@ export default function OrderSuccess() {
           <dd className="text-right">
             <OrderStatusBadge status={order.status} label={order.status_display} />
           </dd>
-          <dt className="font-semibold">Amount to pay</dt>
+          <dt className="font-semibold">{order.is_paid ? "Amount paid" : "Amount to pay"}</dt>
           <dd className="text-right text-base font-bold">{formatPrice(order.total_amount)}</dd>
         </dl>
 

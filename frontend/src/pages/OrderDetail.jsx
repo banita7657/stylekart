@@ -7,7 +7,7 @@ import OrderStatusBadge from "../components/OrderStatusBadge";
 import { formatDate } from "../utils/formatDate";
 import { formatPrice } from "../utils/formatPrice";
 import usePageTitle from "../hooks/usePageTitle";
-
+import { payOnline } from "../utils/razorpay";
 
 const STEPS = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"];
 const STEP_LABELS = {
@@ -66,6 +66,8 @@ export default function OrderDetail() {
   const [order, setOrder] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
 
 
 
@@ -87,6 +89,21 @@ export default function OrderDetail() {
     };
   }, [id]);
 
+    async function handlePay() {
+    setPayError("");
+    setPaying(true);
+    try {
+      const paid = await payOnline(order);
+      if (!paid) setPayError("Payment was not completed.");
+      const response = await api.get(`/orders/${id}/`);
+      setOrder(response.data);
+    } catch (err) {
+      setPayError(err.response?.data?.detail || "Could not start the payment. Please try again.");
+    } finally {
+      setPaying(false);
+    }
+  }
+  
   if (notFound) {
     return (
       <div className="px-4 py-20 text-center">
@@ -99,6 +116,9 @@ export default function OrderDetail() {
   }
   if (error) return <p className="px-4 py-20 text-center text-red-600">{error}</p>;
   if (!order) return <Loader />;
+  const isOnline = order.payment_method === "RAZORPAY";
+  const needsPayment = isOnline && !order.is_paid && order.status !== "CANCELLED";
+
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
@@ -113,6 +133,27 @@ export default function OrderDetail() {
         </div>
         <OrderStatusBadge status={order.status} label={order.status_display} />
       </div>
+
+
+      {needsPayment && (
+        <section className="mb-6 rounded-lg border border-orange-300 bg-orange-50 p-5 text-sm">
+          <p className="font-semibold">Payment pending</p>
+          <p className="mt-1 text-gray-600">
+            Pay {formatPrice(order.total_amount)} to confirm this order. Unpaid orders are cancelled
+            after some time.
+          </p>
+          {payError && <p role="alert" className="mt-2 text-red-700">{payError}</p>}
+          <button
+            type="button"
+            onClick={handlePay}
+            disabled={paying}
+            className="mt-4 rounded-full bg-brand px-6 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:bg-gray-300"
+          >
+            {paying ? "Please wait..." : "Pay Now"}
+          </button>
+        </section>
+      )}
+
 
       <section className="mb-6 rounded-lg border p-5">
         <StatusTracker status={order.status} />
@@ -157,8 +198,11 @@ export default function OrderDetail() {
 
         <section className="rounded-lg border p-5 text-sm">
           <h2 className="mb-2 font-bold">Payment</h2>
-          <p className="text-gray-600">{order.payment_method_display}</p>
-                    {Number(order.discount_amount) > 0 && (
+          <p className="text-gray-600">
+            {order.payment_method_display}
+            {isOnline && (order.is_paid ? " (Paid)" : " (Not paid)")}
+          </p>
+            {Number(order.discount_amount) > 0 && (
             <div className="mt-3 space-y-1 border-t pt-3">
               <div className="flex justify-between">
                 <span className="text-gray-600">Items total</span>

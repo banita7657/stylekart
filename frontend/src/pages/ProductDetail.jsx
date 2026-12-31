@@ -13,6 +13,7 @@ import WishlistButton from "../components/WishlistButton";
 import ProductReviews from "../components/ProductReviews";
 
 
+
 export default function ProductDetail() {
   const { slug } = useParams();
   return <ProductDetailContent key={slug} slug={slug} />;
@@ -98,7 +99,6 @@ function ProductDetailContent({ slug }) {
   }
 
   if (loading) return <Loader />;
-
   if (notFound) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
