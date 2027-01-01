@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4">
         <div>
           <Link to="/" className="text-2xl font-extrabold text-white">
-            Style<span className="text-brand">Kart</span>
+            Style<span className="text-brand">Cart</span>
           </Link>
           <p className="mt-3 text-sm leading-relaxed">
             Everyday fashion for men, women and kids at prices you will love.
